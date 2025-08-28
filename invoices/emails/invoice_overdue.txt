@@ -1,0 +1,11 @@
+Hello {{ recipient.full_name }},
+
+This is a reminder that invoice {{ invoice.number }} from {{ issuer.full_name }} is now overdue.
+
+Amount Due: {{ invoice.total }} {{ invoice.currency }}
+Due Date: {{ invoice.due_date }}
+
+Please log in to your account to view or pay this invoice.
+
+Thank you,
+{{ issuer.full_name }}

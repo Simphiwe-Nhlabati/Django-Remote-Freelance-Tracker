@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="flex">
+    <!-- Sidebar -->
+    <aside class="hidden md:block w-64 bg-gray-800 text-white min-h-[calc(100vh-56px)]">
+        <div class="sticky top-0 pt-6">
+            <div class="px-6 mb-6">
+                <div class="flex items-center">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" alt="{{ user.get_full_name }}" class="rounded-full mr-3" width="40" height="40">
+                    {% else %}
+                        <img src="{% static 'img/default-avatar.svg' %}" alt="{{ user.get_full_name }}" class="rounded-full mr-3" width="40" height="40">
+                    {% endif %}
+                    <div>
+                        <h6 class="m-0 text-white font-semibold">{{ user.get_full_name }}</h6>
+                        <small class="text-gray-400">{{ user.role|title }}</small>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="px-2">
+                {% if user.role == 'freelancer' %}
+                    <!-- Freelancer Navigation -->
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/dashboard/freelancer/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'freelancer_dashboard' %}">
+                        <i class="fas fa-tachometer-alt mr-3"></i> Dashboard
+                        {% if active_invitations_count %}
+                            <span class="ml-auto inline-flex items-center text-xs px-2 py-0.5 rounded-full bg-yellow-500 text-gray-900" title="Active invitations">Inv {{ active_invitations_count }}</span>
+                        {% elif active_invitations %}
+                            <span class="ml-auto inline-flex items-center text-xs px-2 py-0.5 rounded-full bg-yellow-500 text-gray-900" title="Active invitations">Inv {{ active_invitations|length }}</span>
+                        {% endif %}
+                        {% if outstanding_requests_count %}
+                            <span class="ml-2 inline-flex items-center text-xs px-2 py-0.5 rounded-full bg-indigo-400 text-white" title="Outstanding requests">Req {{ outstanding_requests_count }}</span>
+                        {% elif outstanding_requests %}
+                            <span class="ml-2 inline-flex items-center text-xs px-2 py-0.5 rounded-full bg-indigo-400 text-white" title="Outstanding requests">Req {{ outstanding_requests|length }}</span>
+                        {% endif %}
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/dashboard/freelancer/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'freelancer_dashboard' %}">
+                        <i class="fas fa-briefcase mr-3"></i> Client Invitations
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/dashboard/freelancer/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'freelancer_dashboard' %}">
+                        <i class="fas fa-briefcase mr-3"></i> Client requests 
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/dashboard/freelancer/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'freelancer_projects' %}">
+                        <i class="fas fa-briefcase mr-3"></i> Projects
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/dashboard/freelancer/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="#">
+                        <i class="fas fa-clock mr-3"></i> Time Tracking
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/dashboard/freelancer/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="#">
+                        <i class="fas fa-file-invoice-dollar mr-3"></i> Invoices
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/dashboard/freelancer/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="#">
+                        <i class="fas fa-file-invoice-dollar mr-3"></i> Past Projects
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/dashboard/freelancer/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="#">
+                        <i class="fas fa-file-invoice-dollar mr-3"></i> Payments Received
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/dashboard/freelancer/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="notifications:list">
+                        <i class="fas fa-file-invoice-dollar mr-3"></i> Notifications
+                    </a>
+                {% elif user.role == 'client' %}
+                    <!-- Client Navigation -->
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/dashboard/client/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'client_dashboard' %}">
+                        <i class="fas fa-tachometer-alt mr-3"></i> Dashboard
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/projects/project/list/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'projects:project_list' %}">
+                        <i class="fas fa-briefcase mr-3"></i> Projects
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 text-gray-300 hover:bg-gray-700" href="{% url 'projects:project_list' %}">
+                        <i class="fas fa-list-check mr-3"></i> Requirements
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/projects/invitations/list/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'projects:invitation_list' %}">
+                        <i class="fas fa-users mr-3"></i> Freelancers invitations
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/projects/requests/list/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'projects:request_list' %}">
+                        <i class="fas fa-comments mr-3"></i> Freelancers requests
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/projects/project/create/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'projects:project_create' %}">
+                        <i class="fas fa-file-invoice-dollar mr-3"></i> Roles
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/projects/requests/list/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'projects:request_list' %}">
+                        <i class="fas fa-comments mr-3"></i> Requests
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/projects/requests/list/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'projects:request_list' %}">
+                        <i class="fas fa-comments mr-3"></i> Invoices
+                    </a>
+                    <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/notifications/notifications/list/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'notifications:list' %}">
+                        <i class="fas fa-comments mr-3"></i> Notifications
+                    </a>
+                {% endif %}
+
+                {% block sidebar_extra %}{% endblock %}
+
+                <hr class="border-gray-700 my-4">
+
+                <a class="flex items-center py-3 px-4 rounded-md mb-1 {% if request.path == '/accounts/profile/' %}bg-indigo-700 text-white{% else %}text-gray-300 hover:bg-gray-700{% endif %}" href="{% url 'accounts:profile' %}">
+                    <i class="fas fa-user-circle mr-3"></i> Profile
+                </a>
+                <a class="flex items-center py-3 px-4 rounded-md mb-1 text-gray-300 hover:bg-gray-700" href="{% url 'accounts:logout_user' %}">
+                    <i class="fas fa-sign-out-alt mr-3"></i> Logout
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 px-4 md:px-8 py-6 bg-gray-50">
+        {% block dashboard_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Remote Freelance Tracker{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" 
+    integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" 
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <style>
+        /* Custom styles to enhance UI */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+    
+    {% load static %}
+</head>
+<body class="min-h-screen flex flex-col">
+<nav class="bg-gradient-to-r from-indigo-600 to-purple-600 shadow-md">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center py-3">
+            <a class="text-white font-bold text-xl flex items-center" href="{% url 'accounts:home_view' %}">
+                <i class="fas fa-laptop-code mr-2"></i>
+                Remote Freelance Tracker
+            </a>
+            <div class="hidden md:block">
+                <div class="flex space-x-4 items-center">
+                    <a class="text-white hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200" href="{% url 'accounts:home_view' %}">Home</a>
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'freelancer' %}
+                            <a class="text-white hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200" href="{% url 'freelancer_dashboard' %}">Dashboard</a>
+                        {% elif user.role == 'client' %}
+                            <a class="text-white hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200" href="{% url 'client_dashboard' %}">Dashboard</a>
+                        {% endif %}
+                        <!-- Notifications bell -->
+                        <div class="relative" id="notif-wrapper">
+                            <button type="button" id="notif-toggle" class="relative text-white hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                                <i class="fa-regular fa-bell"></i>
+                                <span id="notif-badge" class="hidden absolute -top-1 -right-0 bg-red-500 text-white text-[10px] leading-none px-1.5 py-0.5 rounded-full">0</span>
+                            </button>
+                            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white text-gray-800 rounded-md shadow-lg ring-1 ring-black/5 z-50">
+                                <div class="px-3 py-2 border-b flex items-center justify-between">
+                                    <span class="font-semibold text-sm">Notifications</span>
+                                    <div class="space-x-2">
+                                        <button id="notif-mark-all" class="text-xs text-indigo-600 hover:underline" type="button">Mark all read</button>
+                                        <a href="{% url 'notifications:list' %}" class="text-xs text-indigo-600 hover:underline">View all</a>
+                                    </div>
+                                </div>
+                                <ul id="notif-list" class="max-h-80 overflow-auto divide-y"></ul>
+                                <div id="notif-empty" class="p-4 text-sm text-gray-500">No notifications yet.</div>
+                            </div>
+                        </div>
+                        <a class="text-white hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200" href="{% url 'accounts:profile' %}">Profile</a>
+                        <a class="text-white hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200" href="{% url 'accounts:logout_user' %}">Logout</a>
+                    {% else %}
+                        <a class="text-white hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200" href="{% url 'accounts:login_user' %}">Login</a>
+                        <a class="text-white hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200" href="{% url 'accounts:register_user' %}">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="md:hidden">
+                <button type="button" class="text-white hover:text-indigo-200 focus:outline-none" id="mobile-menu-button">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile menu, show/hide based on menu state -->
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a class="text-white hover:bg-indigo-500 block px-3 py-2 rounded-md text-base font-medium" href="{% url 'accounts:home_view' %}">Home</a>
+                {% if user.is_authenticated %}
+                    {% if user.role == 'freelancer' %}
+                        <a class="text-white hover:bg-indigo-500 block px-3 py-2 rounded-md text-base font-medium" href="{% url 'freelancer_dashboard' %}">Dashboard</a>
+                    {% elif user.role == 'client' %}
+                        <a class="text-white hover:bg-indigo-500 block px-3 py-2 rounded-md text-base font-medium" href="{% url 'client_dashboard' %}">Dashboard</a>
+                    {% endif %}
+                    <a class="text-white hover:bg-indigo-500 block px-3 py-2 rounded-md text-base font-medium" href="{% url 'accounts:profile' %}">Profile</a>
+                    <a class="text-white hover:bg-indigo-500 block px-3 py-2 rounded-md text-base font-medium" href="{% url 'accounts:logout_user' %}">Logout</a>
+                {% else %}
+                    <a class="text-white hover:bg-indigo-500 block px-3 py-2 rounded-md text-base font-medium" href="{% url 'accounts:login_user' %}">Login</a>
+                    <a class="text-white hover:bg-indigo-500 block px-3 py-2 rounded-md text-base font-medium" href="{% url 'accounts:register_user' %}">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    </div>
+</nav>
+
+<!-- Messages section -->
+{% if messages %}
+<div class="container mx-auto px-4 py-3">
+    {% for message in messages %}
+    <div class="{% if message.tags == 'success' %}bg-green-100 text-green-800 border-green-400{% elif message.tags == 'error' %}bg-red-100 text-red-800 border-red-400{% elif message.tags == 'warning' %}bg-yellow-100 text-yellow-800 border-yellow-400{% else %}bg-blue-100 text-blue-800 border-blue-400{% endif %} px-4 py-3 rounded relative border mb-4" role="alert">
+        <div class="flex items-center">
+            <i class="{% if message.tags == 'success' %}fas fa-check-circle{% elif message.tags == 'error' %}fas fa-exclamation-circle{% elif message.tags == 'warning' %}fas fa-exclamation-triangle{% else %}fas fa-info-circle{% endif %} mr-2"></i>
+            <span>{{ message }}</span>
+        </div>
+        <button type="button" class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.style.display='none'">
+            <i class="fas fa-times text-sm"></i>
+        </button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main class="flex-grow">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="bg-gray-800 text-white py-8 mt-auto">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="md:col-span-2">
+                <h5 class="text-xl font-semibold mb-4">Remote Freelance Tracker</h5>
+                <p class="text-gray-400">The ultimate platform for managing freelance projects and tracking time efficiently.</p>
+            </div>
+            <div>
+                <h5 class="text-xl font-semibold mb-4">Quick Links</h5>
+                <ul class="space-y-2">
+                    <li><a href="{% url 'accounts:home_view' %}" class="text-gray-400 hover:text-white transition-colors duration-200">Home</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'accounts:profile' %}" class="text-gray-400 hover:text-white transition-colors duration-200">Profile</a></li>
+                    {% else %}
+                        <li><a href="{% url 'accounts:login_user' %}" class="text-gray-400 hover:text-white transition-colors duration-200">Login</a></li>
+                        <li><a href="{% url 'accounts:register_user' %}" class="text-gray-400 hover:text-white transition-colors duration-200">Register</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div>
+                <h5 class="text-xl font-semibold mb-4">Connect</h5>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+        <hr class="border-gray-700 my-6">
+        <div class="text-center text-gray-400">
+            <small>&copy; {% now "Y" %} Remote Freelance Tracker. All rights reserved.</small>
+        </div>
+    </div>
+</footer>
+
+<!-- Custom JS -->
+<script>
+    // Configure Tailwind theme
+    document.addEventListener('DOMContentLoaded', function() {
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#6b7280',
+                        success: '#10b981',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                        info: '#0ea5e9'
+                    }
+                }
+            }
+        }
+        
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        if (mobileMenuButton && mobileMenu) {
+            mobileMenuButton.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        // Notifications dropdown + WebSocket
+        const notifToggle = document.getElementById('notif-toggle');
+        const notifDropdown = document.getElementById('notif-dropdown');
+        const notifList = document.getElementById('notif-list');
+        const notifBadge = document.getElementById('notif-badge');
+        const notifEmpty = document.getElementById('notif-empty');
+
+        if (notifToggle && notifDropdown) {
+            notifToggle.addEventListener('click', () => {
+                notifDropdown.classList.toggle('hidden');
+            });
+            document.addEventListener('click', (e) => {
+                const wrapper = document.getElementById('notif-wrapper');
+                if (wrapper && !wrapper.contains(e.target)) {
+                    notifDropdown.classList.add('hidden');
+                }
+            });
+        }
+
+        function addNotificationItem(evt) {
+            if (!notifList || !notifBadge || !notifEmpty) return;
+            notifEmpty.classList.add('hidden');
+            const li = document.createElement('li');
+            li.className = 'p-3 hover:bg-gray-50';
+            const msg = evt.message || 'New notification';
+            const project = (evt.project && evt.project.title) ? ` • ${evt.project.title}` : '';
+            const meta = evt.type ? evt.type : '';
+            li.innerHTML = `
+                <div class="text-sm text-gray-900">${msg}</div>
+                <div class="text-xs text-gray-500 mt-0.5">${meta}${project}</div>
+            `;
+            notifList.prepend(li);
+            // update badge
+            const current = parseInt(notifBadge.textContent || '0', 10) || 0;
+            const next = current + 1;
+            notifBadge.textContent = String(next);
+            notifBadge.classList.remove('hidden');
+        }
+
+        // Open WebSocket if authenticated
+        {% if user.is_authenticated %}
+        // CSRF helper
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Preload recent notifications via REST
+        (async function preloadNotifications() {
+            try {
+                const res = await fetch('/api/notifications/?ordering=-created_at', { credentials: 'same-origin' });
+                if (!res.ok) return;
+                const items = await res.json();
+                if (Array.isArray(items) && items.length) {
+                    notifEmpty.classList.add('hidden');
+                    let unread = 0;
+                    for (const n of items) {
+                        const li = document.createElement('li');
+                        li.className = 'p-3 hover:bg-gray-50';
+                        const msg = n.message || 'Notification';
+                        const meta = n.type || '';
+                        li.innerHTML = `
+                            <div class="text-sm text-gray-900">${msg}</div>
+                            <div class="text-xs text-gray-500 mt-0.5">${meta}</div>
+                        `;
+                        notifList.appendChild(li);
+                        if (n.is_read === false) unread += 1;
+                    }
+                    if (unread > 0) {
+                        notifBadge.textContent = String(unread);
+                        notifBadge.classList.remove('hidden');
+                    }
+                }
+            } catch (_) { /* ignore */ }
+        })();
+
+        // Mark all read
+        const markAllBtn = document.getElementById('notif-mark-all');
+        if (markAllBtn) {
+            markAllBtn.addEventListener('click', async () => {
+                try {
+                    const res = await fetch('/api/notifications/mark_all_read/', {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                        credentials: 'same-origin'
+                    });
+                    if (res.ok) {
+                        notifBadge.textContent = '0';
+                        notifBadge.classList.add('hidden');
+                    }
+                } catch (_) { /* ignore */ }
+            });
+        }
+
+        try {
+            const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+            const wsUrl = `${scheme}://${window.location.host}/ws/notifications/`;
+            const socket = new WebSocket(wsUrl);
+            socket.onmessage = function(e) {
+                try {
+                    const data = JSON.parse(e.data);
+                    if (data && data.event === 'notification') {
+                        addNotificationItem(data.data || data);
+                    } else {
+                        addNotificationItem(data);
+                    }
+                } catch (err) {
+                    // ignore malformed messages
+                }
+            };
+            socket.onerror = function() { /* best-effort */ };
+        } catch (e) { /* best-effort */ }
+        {% endif %}
+    });
+</script>
+</body>
+</html>

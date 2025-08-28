@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md">
+        <div class="text-center">
+            <i class="fas fa-laptop-code text-5xl text-indigo-600 mb-4"></i>
+            <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+                Remote Freelance Tracker
+            </h2>
+            <p class="mt-2 text-sm text-gray-600">
+                Manage your freelance projects, track time, and collaborate with clients
+            </p>
+        </div>
+
+        <div class="mt-8 bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+            {% block auth_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

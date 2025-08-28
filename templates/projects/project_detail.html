@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="px-4 py-4">
+    {% if messages %}
+    <div class="space-y-2 mb-4">
+        {% for message in messages %}
+        <div class="px-4 py-3 rounded border text-sm {% if 'error' in message.tags or 'danger' in message.tags %}bg-red-50 text-red-800 border-red-300{% elif 'success' in message.tags %}bg-green-50 text-green-800 border-green-300{% elif 'warning' in message.tags %}bg-yellow-50 text-yellow-800 border-yellow-300{% else %}bg-blue-50 text-blue-800 border-blue-300{% endif %}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Project Details -->
+        <div class="lg:col-span-2">
+            <div class="bg-white shadow rounded-lg mb-6">
+                <div class="px-6 py-4 border-b flex items-start justify-between">
+                    <div>
+                        <h1 class="text-xl font-semibold mb-1">{{ project.title }}</h1>
+                        {% with s=project.status %}
+                        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium
+                            {% if s == 'DRAFT' %} bg-gray-100 text-gray-800
+                            {% elif s == 'ACTIVE' %} bg-green-100 text-green-800
+                            {% elif s == 'COMPLETED' %} bg-indigo-100 text-indigo-800
+                            {% elif s == 'ARCHIVED' %} bg-yellow-100 text-yellow-800
+                            {% else %} bg-gray-100 text-gray-800{% endif %}">
+                            {{ project.get_status_display }}
+                        </span>
+                        {% endwith %}
+                    </div>
+                    {% if is_client_owner %}
+                    <div class="space-x-2">
+                        <a href="{% url 'projects:project_update' project.id %}" class="inline-flex items-center px-3 py-2 rounded-md border text-sm text-indigo-700 border-indigo-200 bg-indigo-50 hover:bg-indigo-100">
+                            <i class="fas fa-edit mr-2"></i> Edit
+                        </a>
+                        <a href="{% url 'projects:project_delete' project.id %}" class="inline-flex items-center px-3 py-2 rounded-md border text-sm text-red-700 border-red-200 bg-red-50 hover:bg-red-100">
+                            <i class="fas fa-trash mr-2"></i> Delete
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="p-6">
+                    <div class="mb-6">
+                        <h5 class="font-semibold text-gray-800 mb-1">Description</h5>
+                        <p class="text-gray-700">{{ project.description }}</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h5 class="font-semibold text-gray-800 mb-2">Details</h5>
+                            <ul class="divide-y">
+                                <li class="py-2"><span class="font-medium">Client:</span> {{ project.client.user.get_full_name }}</li>
+                                <li class="py-2"><span class="font-medium">Created:</span> {{ project.created_at|date:"F d, Y" }}</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-gray-800 mb-2">Team</h5>
+                            {% if roles %}
+                            <ul class="divide-y">
+                                {% for role in roles %}
+                                <li class="py-2 flex items-center justify-between">
+                                    <div>
+                                        {{ role.freelancer.user.get_full_name }}
+                                        <span class="ml-2 inline-flex px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700">{{ role.get_name_display }}</span>
+                                    </div>
+                                    {% if is_client_owner %}
+                                    <a href="{% url 'projects:role_delete' role.id %}" class="inline-flex items-center px-2 py-1 rounded-md border text-xs text-red-700 border-red-200 bg-red-50 hover:bg-red-100">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                    {% endif %}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p class="text-gray-500">No team members yet.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Milestones -->
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-6 py-4 border-b flex items-center justify-between">
+                    <h5 class="m-0 font-semibold">Milestones</h5>
+                    {% if is_client_owner %}
+                    <a href="{% url 'projects:milestone_create' project_id=project.id %}" class="inline-flex items-center px-3 py-2 rounded-md text-white bg-indigo-600 hover:bg-indigo-700 text-sm">
+                        <i class="fas fa-plus mr-2"></i> Add Milestone
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="p-0">
+                    {% if milestones %}
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    {% if is_client_owner %}
+                                    <th class="px-4 py-2"></th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                {% for milestone in milestones %}
+                                <tr>
+                                    <td class="px-4 py-2">{{ milestone.title }}</td>
+                                    <td class="px-4 py-2">{{ milestone.due_date|date:"M d, Y" }}</td>
+                                    <td class="px-4 py-2">
+                                        {% with ms=milestone.status %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium
+                                            {% if ms == 'PENDING' %} bg-yellow-100 text-yellow-800
+                                            {% elif ms == 'IN_PROGRESS' %} bg-blue-100 text-blue-800
+                                            {% elif ms == 'COMPLETED' %} bg-green-100 text-green-800
+                                            {% else %} bg-gray-100 text-gray-800{% endif %}">
+                                            {{ milestone.get_status_display }}
+                                        </span>
+                                        {% endwith %}
+                                    </td>
+                                    {% if is_client_owner %}
+                                    <td class="px-4 py-2 text-right whitespace-nowrap">
+                                        <a href="{% url 'projects:milestone_update' pk=milestone.id %}" class="inline-flex items-center px-2 py-1 rounded-md border text-xs text-indigo-700 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 mr-2">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'projects:milestone_delete' pk=milestone.id %}" class="inline-flex items-center px-2 py-1 rounded-md border text-xs text-red-700 border-red-200 bg-red-50 hover:bg-red-100">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="p-4 text-gray-500">No milestones created yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-1">
+            <!-- Activity Feed -->
+            <div class="bg-white shadow rounded-lg mb-6">
+                <div class="px-6 py-4 border-b">
+                    <h5 class="m-0 font-semibold">Recent Activity</h5>
+                </div>
+                <div class="p-0">
+                    {% if activities %}
+                    <ul class="divide-y">
+                        {% for activity in activities %}
+                        <li class="px-4 py-3">
+                            <div class="flex">
+                                <div class="shrink-0 mt-0.5">
+                                    <i class="fas fa-{{ activity.get_icon }} text-{{ activity.get_color }}"></i>
+                                </div>
+                                <div class="grow ml-3">
+                                    <p class="m-0">{{ activity.description }}</p>
+                                    <small class="text-gray-500">{{ activity.created_at|date:"M d, Y H:i" }}</small>
+                                </div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="p-4">
+                        <p class="text-gray-500">No activity recorded yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-6 py-4 border-b">
+                    <h5 class="m-0 font-semibold">Actions</h5>
+                </div>
+                <div class="p-4">
+                    <div class="grid gap-2">
+                        {% if is_client_owner %}
+                        <a href="{% url 'projects:invitation_create' project_id=project.id %}" class="inline-flex items-center px-3 py-2 rounded-md border text-sm text-indigo-700 border-indigo-200 bg-indigo-50 hover:bg-indigo-100">
+                            <i class="fas fa-user-plus mr-2"></i> Invite Freelancer
+                        </a>
+                        <a href="{% url 'projects:request_list' %}" class="inline-flex items-center px-3 py-2 rounded-md border text-sm text-indigo-700 border-indigo-200 bg-indigo-50 hover:bg-indigo-100">
+                            <i class="fas fa-bell mr-2"></i> View Requests
+                        </a>
+                        <a href="{% url 'projects:role_create' project_id=project.id %}" class="inline-flex items-center px-3 py-2 rounded-md border text-sm text-indigo-700 border-indigo-200 bg-indigo-50 hover:bg-indigo-100">
+                            <i class="fas fa-users-cog mr-2"></i> Add Team Member
+                        </a>
+                        {% elif is_freelancer %}
+                        <a href="#" class="inline-flex items-center px-3 py-2 rounded-md border text-sm text-indigo-700 border-indigo-200 bg-indigo-50 hover:bg-indigo-100">
+                            <i class="fas fa-clock mr-2"></i> Log Time
+                        </a>
+                        {% else %}
+                        <a href="{% url 'projects:request_create' project_id=project.id %}" class="inline-flex items-center px-3 py-2 rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                            <i class="fas fa-paper-plane mr-2"></i> Request to Join
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

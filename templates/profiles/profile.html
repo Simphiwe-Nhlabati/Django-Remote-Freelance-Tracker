@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - Remote Freelance Tracker{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex flex-wrap -mx-4">
+        <!-- Profile Sidebar -->
+        <div class="w-full md:w-1/3 px-4 mb-8">
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow duration-300">
+                <div class="p-6 text-center">
+                    {% if user.role == 'freelancer' %}
+                        {% if user.freelancer.avatar %}
+                            <img src="{{ user.freelancer.avatar.url }}?v={{ user.freelancer.updated_at|date:"U" }}" alt="{{ user.get_full_name }}" class="rounded-full mx-auto mb-4 object-cover" width="150" height="150">
+                        {% else %}
+                            <img src="{% static 'img/default-avatar.svg' %}" alt="{{ user.get_full_name }}" class="rounded-full mx-auto mb-4" width="150" height="150">
+                        {% endif %}
+                    {% else %}
+                        {% if user.client.avatar %}
+                            <img src="{{ user.client.avatar.url }}?v={{ user.updated_at|date:"U" }}" alt="{{ user.get_full_name }}" class="rounded-full mx-auto mb-4 object-cover" width="150" height="150">
+                        {% else %}
+                            <img src="{% static 'img/default-avatar.svg' %}" alt="{{ user.get_full_name }}" class="rounded-full mx-auto mb-4" width="150" height="150">
+                        {% endif %}
+                    {% endif %}
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-1">{{ user.get_full_name }}</h3>
+                    <p class="text-gray-500 mb-3">@{{ user.username }}</p>
+                    
+                    <div class="inline-block px-3 py-1 text-sm font-medium rounded-full {% if user.role == 'freelancer' %}bg-indigo-100 text-indigo-800{% else %}bg-purple-100 text-purple-800{% endif %} mb-4">
+                        <i class="{% if user.role == 'freelancer' %}fas fa-laptop-code mr-1{% else %}fas fa-building mr-1{% endif %}"></i>
+                        {% if user.role == 'freelancer' %}
+                            Freelancer
+                        {% else %}
+                            Client
+                        {% endif %}
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <a href="{% url 'accounts:update_profile' %}" class="block w-full py-2 px-4 bg-white border border-indigo-500 text-indigo-600 rounded-md hover:bg-indigo-50 transition-colors duration-300 text-sm font-medium">
+                            <i class="fas fa-user-edit mr-2"></i>Edit Profile
+                        </a>
+                        {% if user.role == 'freelancer' %}
+                            <a href="{% url 'freelancer_dashboard' %}" class="block w-full py-2 px-4 bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors duration-300 text-sm font-medium">
+                                <i class="fas fa-tachometer-alt mr-2"></i>Go to Dashboard
+                            </a>
+                        {% else %}
+                            <a href="{% url 'client_dashboard' %}" class="block w-full py-2 px-4 bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors duration-300 text-sm font-medium">
+                                <i class="fas fa-tachometer-alt mr-2"></i>Go to Dashboard
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Details -->
+        <div class="w-full md:w-2/3 px-4">
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow duration-300 mb-8">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-600 px-6 py-4">
+                    <h3 class="text-lg font-semibold text-white flex items-center">
+                        <i class="fas fa-id-card mr-2"></i>
+                        Profile Information
+                    </h3>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 gap-6">
+                        <!-- Full Name -->
+                        <div class="flex flex-col sm:flex-row sm:items-center py-3 border-b border-gray-200">
+                            <div class="w-full sm:w-1/3 mb-2 sm:mb-0">
+                                <h6 class="text-sm font-medium text-gray-700 flex items-center">
+                                    <i class="fas fa-user mr-2 text-indigo-500"></i>Full Name
+                                </h6>
+                            </div>
+                            <div class="w-full sm:w-2/3 text-gray-800">
+                                {{ user.get_full_name }}
+                            </div>
+                        </div>
+                        
+                        <!-- Username -->
+                        <div class="flex flex-col sm:flex-row sm:items-center py-3 border-b border-gray-200">
+                            <div class="w-full sm:w-1/3 mb-2 sm:mb-0">
+                                <h6 class="text-sm font-medium text-gray-700 flex items-center">
+                                    <i class="fas fa-at mr-2 text-indigo-500"></i>Username
+                                </h6>
+                            </div>
+                            <div class="w-full sm:w-2/3 text-gray-800">
+                                {{ user.username }}
+                            </div>
+                        </div>
+                        
+                        <!-- Role -->
+                        <div class="flex flex-col sm:flex-row sm:items-center py-3 border-b border-gray-200">
+                            <div class="w-full sm:w-1/3 mb-2 sm:mb-0">
+                                <h6 class="text-sm font-medium text-gray-700 flex items-center">
+                                    <i class="fas fa-user-tag mr-2 text-indigo-500"></i>Role
+                                </h6>
+                            </div>
+                            <div class="w-full sm:w-2/3">
+                                <span class="inline-block px-2 py-1 text-xs font-medium rounded-full {% if user.role == 'freelancer' %}bg-indigo-100 text-indigo-800{% else %}bg-purple-100 text-purple-800{% endif %}">
+                                    {% if user.role == 'freelancer' %}
+                                        <i class="fas fa-laptop-code mr-1"></i>Freelancer
+                                    {% else %}
+                                        <i class="fas fa-building mr-1"></i>Client
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Email -->
+                        <div class="flex flex-col sm:flex-row sm:items-center py-3 border-b border-gray-200">
+                            <div class="w-full sm:w-1/3 mb-2 sm:mb-0">
+                                <h6 class="text-sm font-medium text-gray-700 flex items-center">
+                                    <i class="fas fa-envelope mr-2 text-indigo-500"></i>Email
+                                </h6>
+                            </div>
+                            <div class="w-full sm:w-2/3 text-gray-800">
+                                {{ user.email|default:"Not provided" }}
+                            </div>
+                        </div>
+                        
+                        <!-- Phone -->
+                        <div class="flex flex-col sm:flex-row sm:items-center py-3 border-b border-gray-200">
+                            <div class="w-full sm:w-1/3 mb-2 sm:mb-0">
+                                <h6 class="text-sm font-medium text-gray-700 flex items-center">
+                                    <i class="fas fa-phone mr-2 text-indigo-500"></i>Phone
+                                </h6>
+                            </div>
+                            <div class="w-full sm:w-2/3 text-gray-800">
+                                {{ user.phone_number|default:"Not provided" }}
+                            </div>
+                        </div>
+                        
+                        <!-- Bio / Company Description -->
+                        <div class="flex flex-col sm:flex-row sm:items-center py-3 border-b border-gray-200">
+                            <div class="w-full sm:w-1/3 mb-2 sm:mb-0">
+                                <h6 class="text-sm font-medium text-gray-700 flex items-center">
+                                    <i class="fas fa-info-circle mr-2 text-indigo-500"></i>{% if user.role == 'freelancer' %}Bio{% else %}Company Description{% endif %}
+                                </h6>
+                            </div>
+                            <div class="w-full sm:w-2/3 text-gray-800">
+                                {% if user.role == 'freelancer' %}
+                                    {{ user.freelancer.bio|default:"No bio provided" }}
+                                {% else %}
+                                    {{ user.client.company_description|default:"No description provided" }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if user.role == 'freelancer' %}
+                        <div class="flex flex-col sm:flex-row py-3">
+                            <div class="w-full sm:w-1/3 mb-2 sm:mb-0">
+                                <h6 class="text-sm font-medium text-gray-700 flex items-center">
+                                    <i class="fas fa-cogs mr-2 text-indigo-500"></i>Skills
+                                </h6>
+                            </div>
+                            <div class="w-full sm:w-2/3 text-gray-800">
+                                {{ user.freelancer.skills|default:"No skills provided" }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

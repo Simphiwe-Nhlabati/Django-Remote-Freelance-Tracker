@@ -1,0 +1,13 @@
+<html>
+<body>
+    <h2>New Invoice: {{ invoice.number }}</h2>
+    <p>Hello {{ recipient.full_name }},</p>
+    <p>You have received a new invoice from <strong>{{ issuer.full_name }}</strong>.</p>
+    <ul>
+        <li><strong>Amount Due:</strong> R{{ invoice.total }} (ZAR)</li>
+        <li><strong>Due Date:</strong> {{ invoice.due_date }}</li>
+    </ul>
+    <p>To view or pay this invoice, please <a href="{{ site_url }}">log in to your account</a>.</p>
+    <p>Thank you,<br>{{ issuer.full_name }}</p>
+</body>
+</html>

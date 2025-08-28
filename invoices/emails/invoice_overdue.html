@@ -1,0 +1,13 @@
+<html>
+<body>
+    <h2>Overdue Invoice: {{ invoice.number }}</h2>
+    <p>Hello {{ recipient.full_name }},</p>
+    <p>This is a reminder that invoice <strong>{{ invoice.number }}</strong> from <strong>{{ issuer.full_name }}</strong> is now overdue.</p>
+    <ul>
+        <li><strong>Amount Due:</strong> R{{ invoice.total }} (ZAR)</li>
+        <li><strong>Due Date:</strong> {{ invoice.due_date }}</li>
+    </ul>
+    <p>Please <a href="{{ site_url }}">log in to your account</a> to view or pay this invoice.</p>
+    <p>Thank you,<br>{{ issuer.full_name }}</p>
+</body>
+</html>

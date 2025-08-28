@@ -1,0 +1,83 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Request to Join Project{% endblock %}
+
+{% block dashboard_content %}
+<div class="px-4 py-4">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div class="px-5 py-4 border-b">
+            <h1 class="text-lg font-semibold">Request to Join Project</h1>
+        </div>
+        <div class="p-5">
+            <div class="mb-4">
+                <h5 class="font-medium text-gray-900">Project: {{ project.title }}</h5>
+                <p class="text-gray-500">Client: {{ project.client.user.get_full_name }}</p>
+            </div>
+
+            <form method="post" novalidate class="space-y-5">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="px-4 py-3 rounded border bg-red-50 text-red-800 border-red-300">
+                    {% for error in form.non_field_errors %}
+                    {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div>
+                    <label for="{{ form.message.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.message.label }}</label>
+                    <div class="mt-1">{{ form.message }}</div>
+                    {% if form.message.errors %}
+                    <p class="mt-1 text-sm text-red-600">
+                        {% for error in form.message.errors %}{{ error }}{% endfor %}
+                    </p>
+                    {% endif %}
+                    {% if form.message.help_text %}
+                    <p class="mt-1 text-xs text-gray-500">{{ form.message.help_text }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="{{ form.role.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.role.label }}</label>
+                        <div class="mt-1">{{ form.role }}</div>
+                        {% if form.role.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {% for error in form.role.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                        {% if form.role.help_text %}
+                        <p class="mt-1 text-xs text-gray-500">{{ form.role.help_text }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="{{ form.hourly_rate.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.hourly_rate.label }}</label>
+                        <div class="mt-1">{{ form.hourly_rate }}</div>
+                        {% if form.hourly_rate.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {% for error in form.hourly_rate.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                        {% if form.hourly_rate.help_text %}
+                        <p class="mt-1 text-xs text-gray-500">{{ form.hourly_rate.help_text }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <input type="hidden" name="project" value="{{ project.id }}">
+                <input type="hidden" name="freelancer" value="{{ user.freelancerprofile.id }}">
+
+                <div class="flex items-center justify-between">
+                    <a href="{% url 'projects:project_detail' project.id %}" class="inline-flex items-center px-3 py-2 rounded-md border text-sm text-gray-700 border-gray-300 hover:bg-gray-50">
+                        <i class="fas fa-arrow-left mr-2"></i> Back to Project
+                    </a>
+                    <button type="submit" class="inline-flex items-center px-4 py-2 rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                        <i class="fas fa-paper-plane mr-2"></i> Send Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

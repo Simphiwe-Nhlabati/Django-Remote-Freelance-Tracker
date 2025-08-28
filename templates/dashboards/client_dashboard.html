@@ -1,0 +1,366 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Client Dashboard - Remote Freelance Tracker{% endblock %}
+
+{% block dashboard_content %}
+<div class="px-4 py-4">
+    <style>
+        :root { --brand-purple: #6f42c1; --brand-purple-dark:#5a34a0; }
+        .panel { border:1px solid #e5e7eb; border-radius:.5rem; background:#fff; }
+        .panel-header { background:var(--brand-purple); color:#fff; border-top-left-radius:.5rem; border-top-right-radius:.5rem; padding:.6rem .9rem; font-weight:600; }
+        .btn-brand { color:#fff; background:var(--brand-purple); border-color:var(--brand-purple); }
+        .btn-brand:hover { background:var(--brand-purple-dark); border-color:var(--brand-purple-dark); }
+        .btn-outline-brand { color:var(--brand-purple); border-color:var(--brand-purple); }
+        .btn-outline-brand:hover { color:#fff; background:var(--brand-purple); }
+        .badge-brand { background:var(--brand-purple); }
+    </style>
+    <!-- Header -->
+    <div class="mb-6">
+        <div class="bg-white rounded-xl shadow-sm p-5 transition-all duration-300 hover:shadow-md">
+            <div class="flex items-center">
+                {% if user.client.avatar %}
+                    <div class="w-16 h-16 rounded-full object-cover mr-4">
+                        <a href="{% url 'accounts:profile' %}">
+                            <img src="{{ user.client.avatar.url }}" 
+                                alt="{{ user.get_full_name }}" 
+                                class="w-16 h-16 rounded-full object-cover mr-4">
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="w-16 h-16 rounded-full object-cover mr-4">
+                        <a href="{% url 'accounts:profile' %}">
+                            <img src="{% static 'img/default-avatar.svg' %}" 
+                                alt="{{ user.get_full_name }}" 
+                                class="w-16 h-16 rounded-full object-cover mr-4">
+                        </a>
+                    </div>
+                {% endif %}
+                
+                <div>
+                    <h1 class="text-xl font-semibold text-gray-800 mb-1">
+                        Welcome, {{ user.get_full_name|default:user.username }}!
+                    </h1>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <!-- Total Projects -->
+        <div class="bg-white rounded-xl shadow-sm p-4 text-center hover:shadow-md transition">
+            <div class="text-gray-500 text-sm mb-1">Total Projects</div>
+            <div class="text-2xl font-semibold text-gray-800">
+                {{ stats.total_projects|default:0 }}
+            </div>
+        </div>
+    
+        <!-- Active -->
+        <div class="bg-white rounded-xl shadow-sm p-4 text-center hover:shadow-md transition">
+            <div class="text-gray-500 text-sm mb-1">Active</div>
+            <div class="text-2xl font-semibold text-indigo-600">
+                {{ stats.active_projects|default:0 }}
+            </div>
+        </div>
+    
+        <!-- Pending Invites -->
+        <div class="bg-white rounded-xl shadow-sm p-4 text-center hover:shadow-md transition">
+            <div class="text-gray-500 text-sm mb-1">Pending Invites</div>
+            <div class="text-2xl font-semibold text-yellow-600">
+                {{ stats.pending_invitations|default:0 }}
+            </div>
+        </div>
+    
+        <!-- Unpaid Invoices -->
+        <div class="bg-white rounded-xl shadow-sm p-4 text-center hover:shadow-md transition">
+            <div class="text-gray-500 text-sm mb-1">Unpaid Invoices</div>
+            <div class="text-2xl font-semibold text-red-600">
+                {{ stats.unpaid_invoices|default:0 }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Two-column layout like the reference -->
+    <div class="mx-auto px-0 py-6 space-y-6">
+        <!-- First Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <!-- Projects List -->
+            <div class="bg-white rounded-xl shadow-md border border-gray-200">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-3 flex items-center justify-between rounded-t-xl">
+                    <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                        <i class="fas fa-briefcase"></i> Projects List
+                    </h2>
+                    <a href="{% url 'projects:project_create' %}" 
+                       class="text-xs bg-white text-indigo-700 hover:bg-indigo-50 font-medium py-1 px-3 rounded-full transition">
+                       <i class="fas fa-plus mr-1"></i> Create
+                    </a>
+                </div>
+                <div class="divide-y divide-gray-200">
+                    {% if projects_active %}
+                        {% for p in projects_active %}
+                        <div class="p-4 flex justify-between items-center hover:bg-gray-50 transition">
+                            <div>
+                                <p class="font-medium text-gray-800">{{ p.title }}</p>
+                                <p class="text-sm text-gray-500">Status: {{ p.get_status_display }} • Created {{ p.created_at|date:"M d, Y" }}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="{% url 'projects:invitation_create' p.id %}"
+                                   class="p-2 rounded-lg border border-green-500 text-green-600 hover:bg-green-50 transition"
+                                   title="Invite freelancer">
+                                   <i class="fas fa-user-plus"></i>
+                                </a>
+                                <a href="{% url 'projects:project_detail' p.id %}"
+                                   class="p-2 rounded-lg border border-purple-500 text-purple-600 hover:bg-purple-50 transition"
+                                   title="Requirements">
+                                   <i class="fas fa-list-check"></i>
+                                </a>
+                                <a href="{% url 'projects:project_update' p.id %}" 
+                                   class="p-2 rounded-lg border border-indigo-500 text-indigo-600 hover:bg-indigo-50 transition">
+                                   <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'projects:project_delete' p.id %}" 
+                                   class="p-2 rounded-lg border border-red-500 text-red-600 hover:bg-red-50 transition">
+                                   <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-gray-500 py-6">No active projects yet.</div>
+                    {% endif %}
+                </div>
+            </div>
+    
+            <!-- Invitations -->
+            <div class="bg-white rounded-xl shadow-md border border-gray-200">
+                <div class="bg-gradient-to-r from-green-500 to-emerald-600 px-4 py-3 flex items-center justify-between rounded-t-xl">
+                    <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                        <i class="fas fa-envelope-open-text"></i> Invitations
+                    </h2>
+                    <a href="{% url 'projects:invitation_list' %}"
+                       class="text-xs bg-white text-green-700 hover:bg-green-50 font-medium py-1 px-3 rounded-full transition"
+                       title="Manage invitations">
+                       <i class="fas fa-cog mr-1"></i> Invitations
+                    </a>
+                </div>
+                <div class="divide-y divide-gray-200">
+                    {% if invitations_sent or requests_received %}
+                        {% for inv in invitations_sent %}
+                        <div class="p-4 flex justify-between items-center hover:bg-gray-50 transition">
+                            <div>
+                                <p class="font-medium">{{ inv.freelancer.user.get_full_name|default:inv.freelancer.user.username }}</p>
+                                <p class="text-sm text-gray-500">Project: {{ inv.project.title }} • {{ inv.get_status_display }}</p>
+                            </div>
+                            <span class="px-2 py-1 text-xs rounded-full 
+                                {% if inv.status == 'PENDING' %} bg-yellow-100 text-yellow-800
+                                {% elif inv.status == 'ACCEPTED' %} bg-green-100 text-green-800
+                                {% elif inv.status == 'DECLINED' %} bg-red-100 text-red-800
+                                {% else %} bg-gray-200 text-gray-700 {% endif %}">
+                                {{ inv.get_status_display }}
+                            </span>
+                        </div>
+                        {% endfor %}
+    
+                        {% for req in requests_received %}
+                        <div class="p-4 flex justify-between items-center hover:bg-gray-50 transition">
+                            <div>
+                                <p class="font-medium">{{ req.freelancer.user.get_full_name|default:req.freelancer.user.username }}</p>
+                                <p class="text-sm text-gray-500">Request • {{ req.project.title }}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                {% if req.status == 'PENDING' %}
+                                    <a href="{% url 'projects:accept_request' req.id %}" 
+                                       class="p-2 rounded-lg border border-green-500 text-green-600 hover:bg-green-50 transition">
+                                       <i class="fas fa-check"></i>
+                                    </a>
+                                    <a href="{% url 'projects:decline_request' req.id %}" 
+                                       class="p-2 rounded-lg border border-red-500 text-red-600 hover:bg-red-50 transition">
+                                       <i class="fas fa-times"></i>
+                                    </a>
+                                {% else %}
+                                    <span class="px-2 py-1 text-xs rounded-full 
+                                        {% if req.status == 'APPROVED' %} bg-green-100 text-green-800
+                                        {% elif req.status == 'REJECTED' %} bg-red-100 text-red-800
+                                        {% else %} bg-gray-200 text-gray-700 {% endif %}">
+                                        {{ req.get_status_display }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-gray-500 py-6">No invitations or requests yet.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    
+        <!-- Second Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <!-- Past Projects -->
+            <div class="bg-white rounded-xl shadow-md border border-gray-200">
+                <div class="bg-gradient-to-r from-gray-500 to-gray-700 px-4 py-3 rounded-t-xl">
+                    <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                        <i class="fas fa-history"></i> Past Projects
+                    </h2>
+                </div>
+                <div class="divide-y divide-gray-200">
+                    {% if projects_past %}
+                        {% for p in projects_past %}
+                        <div class="p-4 flex justify-between items-center hover:bg-gray-50 transition">
+                            <div>
+                                <p class="font-medium">{{ p.title }}</p>
+                                <p class="text-sm text-gray-500">{{ p.get_status_display }} • Updated {{ p.updated_at|date:"M d, Y" }}</p>
+                            </div>
+                            <a href="{% url 'projects:project_detail' p.id %}" 
+                               class="p-2 rounded-lg border border-gray-400 text-gray-600 hover:bg-gray-50 transition">
+                               <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-gray-500 py-6">No past projects to show.</div>
+                    {% endif %}
+                </div>
+            </div>
+    
+            <!-- Invoices & Payments -->
+            <div class="bg-white rounded-xl shadow-md border border-gray-200">
+                <div class="bg-gradient-to-r from-blue-500 to-indigo-600 px-4 py-3 rounded-t-xl">
+                    <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                        <i class="fas fa-file-invoice-dollar"></i> Invoices & Payments
+                    </h2>
+                </div>
+                <div>
+                    <!-- Issued Invoices -->
+                    <div class="p-4 border-b border-gray-200">
+                        <h3 class="font-medium text-gray-800 mb-2">Recent Invoices (Issued)</h3>
+                        {% if invoices_issued %}
+                            <ul class="divide-y divide-gray-200">
+                                {% for inv in invoices_issued %}
+                                <li class="py-3 flex justify-between items-center hover:bg-gray-50 px-2 rounded-lg transition">
+                                    <div>
+                                        <p class="font-medium">#{{ inv.number }}</p>
+                                        <p class="text-sm text-gray-500">{{ inv.project.title|default:'—' }} • {{ inv.status|title }}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="font-semibold text-gray-800">{{ inv.total }} {{ inv.currency }}</p>
+                                        {% if inv.pdf %}
+                                            <a href="{{ inv.pdf.url }}" target="_blank" 
+                                               class="inline-block mt-1 p-2 rounded-lg border border-gray-400 text-gray-600 hover:bg-gray-50 transition">
+                                               <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <div class="text-center text-gray-500 py-4">No invoices issued.</div>
+                        {% endif %}
+                    </div>
+                    <!-- Payments -->
+                    <div class="p-4">
+                        <h3 class="font-medium text-gray-800 mb-2">Recent Payments</h3>
+                        {% if recent_payments %}
+                            <ul class="divide-y divide-gray-200">
+                                {% for pay in recent_payments %}
+                                <li class="py-3 flex justify-between items-center hover:bg-gray-50 px-2 rounded-lg transition">
+                                    <div>
+                                        <p class="font-medium">{{ pay.amount }} {{ pay.currency }}</p>
+                                        <p class="text-sm text-gray-500">Invoice {{ pay.invoice.number }} • {{ pay.paid_at|date:"M d, Y H:i" }}</p>
+                                    </div>
+                                    {% if pay.invoice.pdf %}
+                                        <a href="{{ pay.invoice.pdf.url }}" target="_blank" 
+                                           class="p-2 rounded-lg border border-gray-400 text-gray-600 hover:bg-gray-50 transition">
+                                           <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                    {% endif %}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <div class="text-center text-gray-500 py-4">No recent payments recorded.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>
+
+<!-- Third Row: Requirements Overview -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl shadow-md border border-gray-200">
+        <div class="bg-gradient-to-r from-purple-500 to-pink-600 px-4 py-3 rounded-t-xl">
+            <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                <i class="fas fa-list-check"></i> Requirements Overview
+            </h2>
+        </div>
+        <div class="p-4">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-medium text-gray-800">Recent Requirements</h3>
+                <a href="{% url 'projects:project_list' %}" class="text-sm text-indigo-600 hover:underline">Projects</a>
+            </div>
+            <ul id="req-list" class="divide-y divide-gray-200"></ul>
+            <div id="req-empty" class="text-center text-gray-500 py-4">No requirements found.</div>
+        </div>
+    </div>
+
+    <!-- Placeholder to keep layout symmetric; can be used for future insights -->
+    <div class="bg-white rounded-xl shadow-md border border-gray-200">
+        <div class="bg-gradient-to-r from-indigo-400 to-blue-600 px-4 py-3 rounded-t-xl">
+            <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                <i class="fas fa-lightbulb"></i> Insights
+            </h2>
+        </div>
+        <div class="p-4 text-gray-500 text-sm">
+            Keep track of requirements and invoices here. More insights coming soon.
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const reqList = document.getElementById('req-list');
+  const reqEmpty = document.getElementById('req-empty');
+  if (!reqList || !reqEmpty) return;
+  (async function loadRequirements(){
+    try {
+      const res = await fetch('/api/requirements/?ordering=-created_at', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const items = await res.json();
+      if (Array.isArray(items) && items.length) {
+        reqEmpty.classList.add('hidden');
+        const top = items.slice(0, 5);
+        for (const r of top) {
+          const li = document.createElement('li');
+          li.className = 'py-3 flex justify-between items-start hover:bg-gray-50 px-2 rounded-lg transition';
+          const title = r.title || 'Requirement';
+          const project = (r.project && (r.project.title || r.project.name)) ? (r.project.title || r.project.name) : '';
+          const created = r.created_at ? new Date(r.created_at) : null;
+          const createdTxt = created ? created.toLocaleDateString() : '';
+          li.innerHTML = `
+            <div>
+              <p class="font-medium text-gray-800">${title}</p>
+              <p class="text-sm text-gray-500">${project ? ('Project: ' + project + ' • ') : ''}${createdTxt}</p>
+            </div>
+            <a href="{% url 'projects:project_list' %}" class="p-2 rounded-lg border border-indigo-500 text-indigo-600 hover:bg-indigo-50 transition" title="Manage">
+              <i class="fas fa-arrow-right"></i>
+            </a>
+          `;
+          reqList.appendChild(li);
+        }
+      }
+    } catch (_) { /* ignore */ }
+  })();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+Hello {{ recipient.full_name }},
+
+You have received a new invoice ({{ invoice.number }}) from {{ issuer.full_name }}.
+
+Amount Due: {{ invoice.total }} {{ invoice.currency }}
+Due Date: {{ invoice.due_date }}
+
+To view or pay this invoice, please log in to your account.
+
+Thank you,
+{{ issuer.full_name }}

@@ -1,0 +1,10 @@
+body { font-family: Arial, sans-serif; color: #222; margin: 0; padding: 0; }
+.invoice-header { text-align: center; margin-bottom: 30px; }
+.logo { max-width: 120px; max-height: 80px; margin-bottom: 10px; }
+.issuer-recipient { display: flex; justify-content: space-between; margin: 20px 0; }
+.issuer, .recipient { width: 45%; }
+.items-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+.items-table th, .items-table td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+.items-table th { background: #f5f5f5; }
+.totals { text-align: right; margin-right: 20px; }
+.notes { margin-top: 30px; font-size: 0.95em; color: #555; }

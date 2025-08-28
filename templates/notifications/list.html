@@ -1,0 +1,88 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Notifications - Remote Freelance Tracker{% endblock %}
+
+{% block dashboard_content %}
+<div class="px-4 py-4">
+  <div class="bg-white rounded-xl shadow-sm p-5 mb-4 flex items-center justify-between">
+    <h1 class="text-lg font-semibold text-gray-800">Notifications</h1>
+    <form method="post" action="#" onsubmit="return false;">
+      <button id="mark-all-page" type="button" class="text-sm text-indigo-600 hover:underline">Mark all read</button>
+    </form>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm divide-y" id="notif-page-list">
+    {% if notifications %}
+      {% for n in notifications %}
+        <div class="p-4 flex items-start justify-between {% if not n.is_read %}bg-indigo-50{% endif %}">
+          <div>
+            <div class="text-sm text-gray-900">{{ n.message }}</div>
+            <div class="text-xs text-gray-500 mt-0.5">
+              {{ n.type|default:'Info' }} • {{ n.created_at|date:"Y-m-d H:i" }}
+            </div>
+          </div>
+          {% if not n.is_read %}
+          <button data-id="{{ n.id }}" class="mark-read-item text-xs text-indigo-600 hover:underline">Mark read</button>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="p-6 text-sm text-gray-500">No notifications.</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+(function(){
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+  const csrftoken = getCookie('csrftoken');
+
+  const markAllBtn = document.getElementById('mark-all-page');
+  if (markAllBtn) {
+    markAllBtn.addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/notifications/mark_all_read/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrftoken },
+          credentials: 'same-origin'
+        });
+        if (res.ok) {
+          // Reload to refresh state
+          window.location.reload();
+        }
+      } catch (_) {}
+    });
+  }
+
+  document.querySelectorAll('.mark-read-item').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-id');
+      try {
+        const res = await fetch(`/api/notifications/${id}/mark_read/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrftoken },
+          credentials: 'same-origin'
+        });
+        if (res.ok) {
+          window.location.reload();
+        }
+      } catch (_) {}
+    });
+  });
+})();
+</script>
+{% endblock %}
